@@ -100,6 +100,11 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     private bool _highlightActiveClient = true;
 
+    [ObservableProperty]
+    private bool _showOverFullScreenClients;
+
+    partial void OnShowOverFullScreenClientsChanged(bool value) => MenuBarMode.Apply(value);
+
     private bool CanActivateSelected() => SelectedClient is not null;
 
     [RelayCommand]
@@ -264,6 +269,7 @@ public partial class MainWindowViewModel : ViewModelBase
             ShowOverlay = settings.ShowOverlay;
             ShowFrames = settings.ShowFrames;
             HighlightActiveClient = settings.HighlightActiveClient;
+            ShowOverFullScreenClients = settings.ShowOverFullScreenClients;
             _overlayPositions = new Dictionary<string, OverlayPosition>(settings.OverlayPositions);
         }
         catch (Exception ex)
@@ -288,6 +294,7 @@ public partial class MainWindowViewModel : ViewModelBase
         ShowOverlay = ShowOverlay,
         ShowFrames = ShowFrames,
         HighlightActiveClient = HighlightActiveClient,
+        ShowOverFullScreenClients = ShowOverFullScreenClients,
         OverlayPositions = _overlayPositions,
     };
 }

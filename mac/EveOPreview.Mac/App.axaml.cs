@@ -31,10 +31,12 @@ public partial class App : Application
             var settingsStore = new JsonAppSettingsStore();
             var overlayWindowManager = new OverlayWindowManager(windowService, settingsStore);
             desktop.Exit += (_, _) => overlayWindowManager.Dispose();
-            desktop.MainWindow = new MainWindow
+            var mainWindow = new MainWindow
             {
                 DataContext = new MainWindowViewModel(windowService, settingsStore, overlayWindowManager),
             };
+            desktop.MainWindow = mainWindow;
+            MenuBarMode.Initialize(this, desktop, mainWindow, overlayWindowManager.RecreateOverlays);
         }
 
         base.OnFrameworkInitializationCompleted();
