@@ -87,7 +87,9 @@ public sealed class OverlayWindowManager : IOverlayWindowManager
         var frontmostProcessId = FrontmostApplication.GetProcessId();
         foreach (var overlay in _windows.Values)
         {
-            overlay.SetActive(frontmostProcessId > 0 && overlay.Client?.ProcessId == frontmostProcessId);
+            var isActive = frontmostProcessId > 0 && overlay.Client?.ProcessId == frontmostProcessId;
+            overlay.SetActive(isActive);
+            overlay.SetCapturePaused(isActive);
             overlay.RefreshPreview();
         }
     }

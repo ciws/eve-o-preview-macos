@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
+using Avalonia.Media.Imaging;
 using EveOPreview.Mac.Models;
 using EveOPreview.Mac.Services;
 
@@ -19,6 +20,12 @@ public sealed class OverlayThumbnailWindow : Window
     private readonly Image _previewImage;
     private readonly TextBlock _captureStatus;
     private NativeWindowCapture? _capture;
+    private IMacWindowService? _windowService;
+    // Last frame of a capture that was stopped, shown until a new capture delivers a frame.
+    private WriteableBitmap? _heldFrame;
+    private int _heldWindowId;
+    private bool _pauseRequested;
+    private bool _capturePaused;
     private Func<ClientWindowInfo, Task>? _activateClientAsync;
 
     // Pointer travel (in pixels) before a press counts as a drag instead of a click.
@@ -164,16 +171,71 @@ public sealed class OverlayThumbnailWindow : Window
 
     public void ConfigurePreview(IMacWindowService windowService)
     {
-        if (Client is null) return;
+        _windowService = windowService;
+        if (Client is null || _capturePaused) return;
         var size = new PixelSize(
             Math.Clamp((int)Math.Ceiling(Width * RenderScaling), 2, 1280),
             Math.Clamp((int)Math.Ceiling(Height * RenderScaling), 2, 800));
         if (_capture?.WindowId == Client.WindowId && _capture.Size == size) return;
-        _previewImage.Source = null;
+        var sameWindow = (_capture?.WindowId ?? _heldWindowId) == Client.WindowId;
+        if (sameWindow)
+        {
+            // Same client at a new size (e.g. moved to a monitor with different scaling):
+            // keep its last frame on screen while the new capture starts.
+            HoldCurrentFrame();
+        }
+        else
+        {
+            ReleaseHeldFrame();
+            _previewImage.Source = null;
+        }
         _capture?.Dispose();
         _capture = Client.WindowId > 0 ? windowService.CreateWindowPreview(Client.WindowId, size) : null;
         _captureStatus.Text = _capture?.Error ?? "Starting native preview...";
-        _captureStatus.IsVisible = true;
+        _captureStatus.IsVisible = _heldFrame is null || _capture?.Error is not null;
+    }
+
+    // The focused client's window is already on screen, so its thumbnail doesn't need
+    // a live capture. Stopping it reduces load on the window server. The thumbnail
+    // keeps its last frame and resumes live updates when the client loses focus.
+    public void SetCapturePaused(bool paused)
+    {
+        _pauseRequested = paused;
+        if (!paused && _capturePaused)
+        {
+            _capturePaused = false;
+            if (_windowService is not null) ConfigurePreview(_windowService);
+        }
+    }
+
+    private void ApplyPendingPause()
+    {
+        // Pause only once there is a frame to keep showing, so the thumbnail never blanks.
+        if (!_pauseRequested || _capturePaused || _previewImage.Source is null) return;
+        HoldCurrentFrame();
+        _capture?.Dispose();
+        _capture = null;
+        _capturePaused = true;
+        _captureStatus.IsVisible = false;
+    }
+
+    private void HoldCurrentFrame()
+    {
+        var frame = _capture?.DetachLatestFrame();
+        if (frame is null) return;
+        _heldWindowId = _capture!.WindowId;
+        var previous = _heldFrame;
+        _heldFrame = frame;
+        _previewImage.Source = frame;
+        if (previous is not null && !ReferenceEquals(previous, frame)) previous.Dispose();
+    }
+
+    private void ReleaseHeldFrame()
+    {
+        if (_heldFrame is null) return;
+        if (ReferenceEquals(_previewImage.Source, _heldFrame)) _previewImage.Source = null;
+        _heldFrame.Dispose();
+        _heldFrame = null;
     }
 
     public void RefreshPreview()
@@ -191,6 +253,12 @@ public sealed class OverlayThumbnailWindow : Window
             _previewImage.Source = bitmap;
             _previewImage.InvalidateVisual();
             _captureStatus.IsVisible = false;
+            if (_heldFrame is not null)
+            {
+                _heldFrame.Dispose();
+                _heldFrame = null;
+            }
+            ApplyPendingPause();
         }
     }
 
@@ -199,6 +267,8 @@ public sealed class OverlayThumbnailWindow : Window
         _previewImage.Source = null;
         _capture?.Dispose();
         _capture = null;
+        _heldFrame?.Dispose();
+        _heldFrame = null;
         base.OnClosed(e);
     }
 
