@@ -100,6 +100,15 @@ public sealed class NativeWindowCapture : IDisposable
         return _bitmap;
     }
 
+    // Hands the most recent frame to the caller, who then owns and disposes it.
+    // Lets a thumbnail keep showing its last picture after this capture is disposed.
+    public WriteableBitmap? DetachLatestFrame()
+    {
+        var bitmap = _sequence == 0 ? null : _bitmap;
+        if (bitmap is not null) _bitmap = null;
+        return bitmap;
+    }
+
     public void Dispose()
     {
         if (_disposed) return;

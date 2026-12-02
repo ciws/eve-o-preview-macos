@@ -60,6 +60,7 @@ public sealed class OverlayWindowManager : IOverlayWindowManager
             overlay.Opacity = Math.Clamp(settings.ThumbnailOpacity / 100.0, 0.2, 1.0);
             overlay.Topmost = settings.PreviewsAlwaysOnTop;
             overlay.SetOverlayHeaderVisible(settings.ShowOverlay);
+            overlay.SetAppearance(settings.ShowFrames, settings.HighlightActiveClient);
             overlay.BindClient(client, activateClientAsync);
             overlay.ConfigurePreview(_windowService);
 
@@ -83,8 +84,12 @@ public sealed class OverlayWindowManager : IOverlayWindowManager
 
     private void RefreshPreviews()
     {
+        var frontmostProcessId = FrontmostApplication.GetProcessId();
         foreach (var overlay in _windows.Values)
         {
+            var isActive = frontmostProcessId > 0 && overlay.Client?.ProcessId == frontmostProcessId;
+            overlay.SetActive(isActive);
+            overlay.SetCapturePaused(isActive);
             overlay.RefreshPreview();
         }
     }

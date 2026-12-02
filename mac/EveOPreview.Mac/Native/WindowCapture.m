@@ -50,7 +50,7 @@
             config.width = MAX(2, MIN(width, (int)round(height * aspect)));
             config.height = MAX(2, MIN(height, (int)round(width / aspect)));
             config.pixelFormat = kCVPixelFormatType_32BGRA;
-            config.minimumFrameInterval = CMTimeMake(1, 15);
+            config.minimumFrameInterval = CMTimeMake(1, 5);
             config.queueDepth = 3;
             config.showsCursor = NO;
             config.scalesToFit = YES;
