@@ -37,7 +37,16 @@ internal static class CoreGraphicsWindowLookup
                 var layer = GetIntValue(dictRef, "kCGWindowLayer");
                 var title = GetStringValue(dictRef, "kCGWindowName") ?? string.Empty;
 
-                if (pid <= 0 || windowId <= 0 || layer != 0)
+                if (pid <= 0 || windowId <= 0)
+                {
+                    continue;
+                }
+
+                // Normal app windows are on layer 0. An EVE client in macOS full screen
+                // moves its window to a higher layer (25) while it has focus, so keep
+                // EVE client windows on any layer; otherwise the focused full-screen
+                // client drops out of the list and its thumbnail is recreated.
+                if (layer != 0 && !title.StartsWith("EVE - ", StringComparison.OrdinalIgnoreCase))
                 {
                     continue;
                 }
