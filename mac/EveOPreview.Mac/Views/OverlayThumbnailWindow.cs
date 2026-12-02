@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using EveOPreview.Mac.Models;
 using EveOPreview.Mac.Services;
 
@@ -25,6 +26,15 @@ public sealed class OverlayThumbnailWindow : Window
     private PixelPoint? _dragStartPointer;
     private PixelPoint _dragStartPosition;
     private bool _isDragging;
+
+    // Frame and active-client styling (Overlay tab: "Show frames", "Highlight active client").
+    private static readonly IBrush FrameBrush = new ImmutableSolidColorBrush(Color.FromRgb(60, 60, 60));
+    private static readonly IBrush ActiveFrameBrush = new ImmutableSolidColorBrush(Color.FromRgb(61, 165, 255));
+    private static readonly IBrush HeaderBrush = new ImmutableSolidColorBrush(Color.FromRgb(24, 24, 24));
+    private static readonly IBrush ActiveHeaderBrush = new ImmutableSolidColorBrush(Color.FromRgb(22, 78, 128));
+    private bool _showFrames = true;
+    private bool _highlightActiveClient = true;
+    private bool _isActive;
 
     public event Action<ClientWindowInfo, PixelPoint>? PositionChangedByUser;
 
@@ -115,6 +125,41 @@ public sealed class OverlayThumbnailWindow : Window
     public void SetOverlayHeaderVisible(bool isVisible)
     {
         _header.IsVisible = isVisible;
+    }
+
+    public void SetAppearance(bool showFrames, bool highlightActiveClient)
+    {
+        if (_showFrames == showFrames && _highlightActiveClient == highlightActiveClient) return;
+        _showFrames = showFrames;
+        _highlightActiveClient = highlightActiveClient;
+        ApplyFrameStyle();
+    }
+
+    // Marks this thumbnail as the client that's currently in front.
+    public void SetActive(bool isActive)
+    {
+        if (_isActive == isActive) return;
+        _isActive = isActive;
+        ApplyFrameStyle();
+    }
+
+    // The active client's thumbnail is highlighted and ignores clicks, so it can't be
+    // chosen by mistake. It can still be dragged.
+    private bool IsMarkedActive => _isActive && _highlightActiveClient;
+
+    private void ApplyFrameStyle()
+    {
+        if (IsMarkedActive)
+        {
+            _root.BorderBrush = ActiveFrameBrush;
+            _root.BorderThickness = new Thickness(3);
+            _header.Background = ActiveHeaderBrush;
+            return;
+        }
+
+        _root.BorderBrush = FrameBrush;
+        _root.BorderThickness = new Thickness(_showFrames ? 1 : 0);
+        _header.Background = HeaderBrush;
     }
 
     public void ConfigurePreview(IMacWindowService windowService)
@@ -216,6 +261,11 @@ public sealed class OverlayThumbnailWindow : Window
         if (wasDragging)
         {
             PositionChangedByUser?.Invoke(Client, Position);
+            return;
+        }
+
+        if (IsMarkedActive)
+        {
             return;
         }
 
