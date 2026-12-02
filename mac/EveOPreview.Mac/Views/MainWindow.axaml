@@ -206,8 +206,8 @@
                 <ScrollViewer Margin="0,8,0,0" VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="10">
                         <CheckBox Content="Show title overlay" IsChecked="{Binding ShowOverlay}" />
-                        <CheckBox Content="Show frames (coming soon)" IsChecked="{Binding ShowFrames}" IsEnabled="False" />
-                        <CheckBox Content="Highlight active client (coming soon)" IsChecked="{Binding HighlightActiveClient}" IsEnabled="False" />
+                        <CheckBox Content="Show frames" IsChecked="{Binding ShowFrames}" />
+                        <CheckBox Content="Highlight active client (marked, not clickable)" IsChecked="{Binding HighlightActiveClient}" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
