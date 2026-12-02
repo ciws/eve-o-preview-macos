@@ -18,6 +18,7 @@ public sealed class AppSettings
     public bool ShowOverlay { get; set; } = true;
     public bool ShowFrames { get; set; } = true;
     public bool HighlightActiveClient { get; set; } = true;
+    public bool ShowOverFullScreenClients { get; set; }
     public Dictionary<string, OverlayPosition> OverlayPositions { get; set; } = new();
 }
 

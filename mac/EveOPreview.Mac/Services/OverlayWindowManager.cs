@@ -60,6 +60,7 @@ public sealed class OverlayWindowManager : IOverlayWindowManager
             overlay.Opacity = Math.Clamp(settings.ThumbnailOpacity / 100.0, 0.2, 1.0);
             overlay.Topmost = settings.PreviewsAlwaysOnTop;
             overlay.SetOverlayHeaderVisible(settings.ShowOverlay);
+            OverlayWindowSpaces.JoinAllSpaces(overlay, settings.ShowOverFullScreenClients);
             overlay.BindClient(client, activateClientAsync);
             overlay.ConfigurePreview(_windowService);
 
@@ -88,6 +89,12 @@ public sealed class OverlayWindowManager : IOverlayWindowManager
             overlay.RefreshPreview();
         }
     }
+
+    // Close every thumbnail; the next sync (within the 2-second refresh) recreates
+    // them. Used when switching to "Show thumbnails over full-screen clients":
+    // macOS only lets windows created while the app is an accessory app join other
+    // apps' full-screen Spaces, so thumbnails created before the switch stay behind.
+    public void RecreateOverlays() => CloseAll();
 
     private void CloseAll()
     {

@@ -173,6 +173,11 @@
                         <CheckBox Content="Hide preview of active EVE client (coming soon)" IsChecked="{Binding HidePreviewOfActiveClient}" IsEnabled="False" />
                         <CheckBox Content="Minimize inactive EVE clients (coming soon)" IsChecked="{Binding MinimizeInactiveClients}" IsEnabled="False" />
                         <CheckBox Content="Previews always on top" IsChecked="{Binding PreviewsAlwaysOnTop}" />
+                        <StackPanel Spacing="2">
+                            <CheckBox Content="Show thumbnails over full-screen clients" IsChecked="{Binding ShowOverFullScreenClients}" />
+                            <TextBlock Margin="28,0,0,0" FontSize="12" Opacity="0.7" TextWrapping="Wrap"
+                                       Text="Hides the Dock icon. Open settings and quit from the EVE-O icon in the menu bar." />
+                        </StackPanel>
                         <CheckBox Content="Hide previews when EVE client is not active (coming soon)" IsChecked="{Binding HidePreviewsWhenClientNotActive}" IsEnabled="False" />
                         <CheckBox Content="Unique layout for each EVE client (coming soon)" IsChecked="{Binding UniqueLayoutForEachClient}" IsEnabled="False" />
                     </StackPanel>
