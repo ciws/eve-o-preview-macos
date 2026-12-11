@@ -1,10 +1,22 @@
 # EVE-O Preview for macOS
 
-![EVE-O Preview icon](mac/EveOPreview.Mac/icon.png)
-
 `EVE-O Preview for macOS` is a lightweight companion app for EVE Online multiboxing on macOS.
 
 It helps you keep track of multiple running clients with live preview overlays and quick client switching, while staying focused on a simple, practical workflow.
+
+## Support
+
+Enjoying EVE-O Preview? You can say thanks and support the project by sending ISK in EVE Online to the character **`eve-o-preview`**.
+
+Every contribution is appreciated. Thank you for helping this macOS project grow!
+
+### Top supporters
+
+We will publish and update a leaderboard of the top ISK supporters right here in this README.
+
+| Rank | EVE Online character | Total ISK contributed |
+| --- | --- | --- |
+| - | Supporter entries will be added here | - |
 
 ## Screenshots
 
@@ -158,20 +170,6 @@ This is an early public macOS release focused on the core experience:
 - macOS port and current project work by `eve-o-preview`
 - full-screen, capture-performance, active-client and installation contributions by [`geglne`](https://github.com/geglne), adapted to the current interface
 - inspired by the original `EVE-O Preview` idea and workflow created by the wider EVE multiboxing community
-
-## Support
-
-Enjoying EVE-O Preview? You can say thanks and support the project by sending ISK in EVE Online to the character **`eve-o-preview`**.
-
-Every contribution is appreciated. Thank you for helping this macOS project grow!
-
-### Top supporters
-
-We will publish and update a leaderboard of the top ISK supporters right here in this README.
-
-| Rank | EVE Online character | Total ISK contributed |
-| --- | --- | --- |
-| - | Supporter entries will be added here | - |
 
 ## Release
 
