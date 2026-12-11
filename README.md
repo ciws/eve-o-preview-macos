@@ -28,7 +28,7 @@ The window uses native translucent materials on supported macOS versions. Its ti
 
 EVE Online on macOS (game-client screenshot):
 
-![EVE Online on macOS](overlay-in-action.jpg)
+![EVE Online on macOS](overlay-in-action-preview.png)
 
 [Open the original full-resolution game screenshot](overlay-in-action.png).
 
