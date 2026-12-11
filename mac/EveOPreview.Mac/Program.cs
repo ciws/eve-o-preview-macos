@@ -16,6 +16,7 @@ sealed class Program
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
+            .With(new MacOSPlatformOptions { ShowInDock = !Services.FullScreenMode.ReadSavedSetting() })
             .WithInterFont()
             .LogToTrace();
 }

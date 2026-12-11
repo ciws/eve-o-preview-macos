@@ -2,229 +2,305 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:EveOPreview.Mac.ViewModels"
         xmlns:models="using:EveOPreview.Mac.Models"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d"
-        d:DesignWidth="900"
-        d:DesignHeight="540"
         x:Class="EveOPreview.Mac.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Icon="/icon.png"
-        Title="{Binding Title}"
-        Width="720"
-        Height="460"
-        MinWidth="520"
-        MinHeight="340">
-    <Window.Styles>
-        <Style Selector="TabControl">
-            <Setter Property="Padding" Value="0" />
-        </Style>
-        <Style Selector="TabItem">
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Padding" Value="10,6" />
-        </Style>
-        <Style Selector="Button.toolbar">
-            <Setter Property="Padding" Value="12,7" />
-            <Setter Property="MinWidth" Value="74" />
-        </Style>
-    </Window.Styles>
-
-    <!-- Panel colours follow the system theme so text stays readable in Light Mode. -->
+        Icon="/icon.png" Title="EVE-O Preview"
+        Width="700" Height="500" MinWidth="500" MinHeight="390"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaChromeHints="PreferSystemChrome"
+        ExtendClientAreaTitleBarHeightHint="42"
+        FontFamily="Helvetica Neue" FontSize="13"
+        Background="{DynamicResource OpaqueShellBrush}">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="#F2F2F2" />
-                    <SolidColorBrush x:Key="HeaderBorderBrush" Color="#D6D6D6" />
-                    <SolidColorBrush x:Key="StatusBackgroundBrush" Color="#F7F7F7" />
-                    <SolidColorBrush x:Key="StatusBorderBrush" Color="#DDDDDD" />
-                    <SolidColorBrush x:Key="ClientListBackgroundBrush" Color="#FAFAFA" />
-                    <SolidColorBrush x:Key="ClientListBorderBrush" Color="#D6D6D6" />
+                    <SolidColorBrush x:Key="OpaqueShellBrush" Color="#EAF0F8" />
+                    <SolidColorBrush x:Key="ShellBrush" Color="#18E8F0FF" />
+                    <SolidColorBrush x:Key="PanelBrush" Color="#68FFFFFF" />
+                    <SolidColorBrush x:Key="LineBrush" Color="#90FFFFFF" />
+                    <SolidColorBrush x:Key="MutedBrush" Color="#53627A" />
+                    <SolidColorBrush x:Key="SelectedBrush" Color="#A8FFFFFF" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#2359B4" />
+                    <SolidColorBrush x:Key="NoticeBrush" Color="#38FFCF70" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="#101010" />
-                    <SolidColorBrush x:Key="HeaderBorderBrush" Color="#2A2A2A" />
-                    <SolidColorBrush x:Key="StatusBackgroundBrush" Color="#141414" />
-                    <SolidColorBrush x:Key="StatusBorderBrush" Color="#2C2C2C" />
-                    <SolidColorBrush x:Key="ClientListBackgroundBrush" Color="#151515" />
-                    <SolidColorBrush x:Key="ClientListBorderBrush" Color="#2B2B2B" />
+                    <SolidColorBrush x:Key="OpaqueShellBrush" Color="#172030" />
+                    <SolidColorBrush x:Key="ShellBrush" Color="#18152540" />
+                    <SolidColorBrush x:Key="PanelBrush" Color="#16FFFFFF" />
+                    <SolidColorBrush x:Key="LineBrush" Color="#28FFFFFF" />
+                    <SolidColorBrush x:Key="MutedBrush" Color="#B5C4DB" />
+                    <SolidColorBrush x:Key="SelectedBrush" Color="#30FFFFFF" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#BED9FF" />
+                    <SolidColorBrush x:Key="NoticeBrush" Color="#24FFD28A" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </Window.Resources>
+    <Window.Styles>
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinHeight" Value="30" />
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#386EDE" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.link">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Padding" Value="8,4" />
+        </Style>
+        <Style Selector="TextBlock.pageTitle">
+            <Setter Property="FontFamily" Value="Avenir Next" />
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="DemiBold" />
+        </Style>
+        <Style Selector="TextBlock.sectionTitle">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="Margin" Value="2,6,0,7" />
+        </Style>
+        <Style Selector="TextBlock.help">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="16" />
+        </Style>
+        <Style Selector="Border.group">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Padding" Value="13,8" />
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="MinHeight" Value="33" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="Slider">
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="TabControl">
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="TabItem">
+            <Setter Property="MinWidth" Value="120" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{TemplateBinding Background}" CornerRadius="17" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Header}" VerticalAlignment="Center"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="TabItem:pointerover">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        </Style>
+        <Style Selector="TabItem:selected">
+            <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SelectedBrush}" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+    </Window.Styles>
 
-    <Grid RowDefinitions="Auto,Auto,*" Margin="16">
-        <Border Background="{DynamicResource HeaderBackgroundBrush}"
-                BorderBrush="{DynamicResource HeaderBorderBrush}"
-                BorderThickness="1"
-                CornerRadius="10"
-                Padding="12,10"
-                Margin="0,0,0,8">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Background="{DynamicResource ShellBrush}">
+        <Border Padding="84,8,16,4">
             <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Spacing="2">
-                    <TextBlock
-                        Text="{Binding Title}"
-                        FontSize="17"
-                        FontWeight="SemiBold" />
-                    <TextBlock
-                        x:Name="SubtitleText"
-                        Text="Compact EVE client switcher and live preview controller"
-                        Opacity="0.68"
-                        FontSize="11" />
-                </StackPanel>
-
-                <StackPanel
-                    Grid.Column="1"
-                    Orientation="Horizontal"
-                    Spacing="8"
-                    VerticalAlignment="Center">
-                    <Button
-                        Classes="toolbar"
-                        Content="Save"
-                        Command="{Binding SaveSettingsCommand}" />
-                    <Button
-                        Classes="toolbar"
-                        Content="Refresh"
-                        Command="{Binding RefreshClientsCommand}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                    <Button Content="Refresh" Command="{Binding RefreshClientsCommand}" ToolTip.Tip="Find running EVE clients" />
+                    <Button Content="Save settings" Classes="primary" Command="{Binding SaveSettingsCommand}" />
                 </StackPanel>
             </Grid>
         </Border>
 
-        <Border Grid.Row="1"
-                Padding="12,8"
-                Margin="0,0,0,10"
-                CornerRadius="8"
-                Background="{DynamicResource StatusBackgroundBrush}"
-                BorderBrush="{DynamicResource StatusBorderBrush}"
-                BorderThickness="1">
-            <StackPanel Spacing="8">
-                <TextBlock
-                    Text="{Binding Status}"
-                    TextWrapping="Wrap"
-                    FontSize="13" />
-                <StackPanel IsVisible="{Binding NeedsScreenRecordingPermission}" Spacing="6">
-                    <Button Content="Enable Screen Recording"
-                            Click="OnScreenRecordingClicked"
-                            HorizontalAlignment="Left"
-                            Padding="12,6" />
-                    <TextBlock Text="{Binding ScreenRecordingHelp}"
-                               TextWrapping="Wrap"
-                               FontSize="12"
-                               Opacity="0.75" />
+        <Border Grid.Row="1" IsVisible="{Binding NeedsScreenRecordingPermission}" Background="{DynamicResource NoticeBrush}"
+                BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="16" Margin="16,10,16,0" Padding="14,9">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Spacing="3" VerticalAlignment="Center">
+                    <TextBlock Text="Allow screen capture" FontSize="12" FontWeight="SemiBold" />
+                    <TextBlock Text="Live previews need Screen Recording access." Classes="help" />
                 </StackPanel>
-            </StackPanel>
+                <Button Grid.Column="1" Content="Open settings" Click="OnScreenRecordingClicked" VerticalAlignment="Center" />
+            </Grid>
         </Border>
 
-        <TabControl Grid.Row="2">
-            <TabItem Header="Clients">
-                <Grid RowDefinitions="Auto,*,Auto" Margin="0,8,0,0" RowSpacing="10">
-                    <TextBlock
-                        Text="Detected clients"
-                        FontSize="13"
-                        FontWeight="SemiBold"
-                        Opacity="0.84" />
-
-                    <Border
-                        Grid.Row="1"
-                        Background="{DynamicResource ClientListBackgroundBrush}"
-                        BorderBrush="{DynamicResource ClientListBorderBrush}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="4"
-                        MinHeight="120">
-                        <ListBox
-                            ItemsSource="{Binding Clients}"
-                            SelectedItem="{Binding SelectedClient}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate x:DataType="models:ClientWindowInfo">
-                                    <Border Padding="8,6" CornerRadius="6">
-                                        <StackPanel Spacing="2">
-                                            <TextBlock
-                                                Text="{Binding WindowTitle}"
-                                                FontWeight="SemiBold"
-                                                TextTrimming="CharacterEllipsis" />
-                                            <TextBlock
-                                                Text="{Binding ProcessName}"
-                                                FontSize="11"
-                                                Opacity="0.68" />
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
+        <TabControl x:Name="Navigation" Grid.Row="2" TabStripPlacement="Left" Margin="16,18,20,16">
+            <TabItem Header="Clients" AutomationProperties.Name="Clients">
+                <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="22,0,0,0" RowSpacing="10">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Text="Clients" Classes="pageTitle" />
+                        <TextBlock Grid.Column="1" Text="{Binding Clients.Count, StringFormat='{}{0} detected'}" Classes="help" VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBlock Grid.Row="1" Text="Click a floating preview to switch to that client." Classes="help" />
+                    <Border Grid.Row="2" Classes="group" Padding="4" MinHeight="90">
+                        <Grid>
+                            <ListBox ItemsSource="{Binding Clients}" SelectedItem="{Binding SelectedClient}"
+                                     IsVisible="{Binding HasClients}" Background="Transparent">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="models:ClientWindowInfo">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="8,9">
+                                            <Border Width="30" Height="30" CornerRadius="6" Background="{DynamicResource SelectedBrush}">
+                                                <Path Data="M 6,7 L 24,7 L 24,21 L 6,21 Z M 11,25 L 19,25 M 15,21 L 15,25"
+                                                      Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.5" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Spacing="3">
+                                                <TextBlock Text="{Binding WindowTitle}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="EVE Online" Classes="help" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <StackPanel IsVisible="{Binding !HasClients}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6" Margin="16">
+                                <TextBlock Text="Waiting for your fleet" FontFamily="Avenir Next" FontSize="16" HorizontalAlignment="Center" />
+                                <TextBlock Text="Start EVE Online and log in to a character."
+                                           Classes="help" TextAlignment="Center" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
                     </Border>
-
-                    <StackPanel
-                        Grid.Row="2"
-                        Orientation="Horizontal"
-                        Spacing="8">
-                        <Button
-                            Content="Activate selected client"
-                            Command="{Binding ActivateSelectedCommand}"
-                            Padding="14,8" />
-                    </StackPanel>
+                    <Button Grid.Row="3" Content="Switch to client" Command="{Binding ActivateSelectedCommand}" HorizontalAlignment="Right" />
                 </Grid>
             </TabItem>
 
-            <TabItem Header="General">
-                <ScrollViewer Margin="0,8,0,0" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Spacing="10">
-                        <CheckBox Content="Track client locations" IsChecked="{Binding TrackClientLocations}" />
-                        <CheckBox Content="Hide preview of active EVE client (coming soon)" IsChecked="{Binding HidePreviewOfActiveClient}" IsEnabled="False" />
-                        <CheckBox Content="Minimize inactive EVE clients (coming soon)" IsChecked="{Binding MinimizeInactiveClients}" IsEnabled="False" />
-                        <CheckBox Content="Previews always on top" IsChecked="{Binding PreviewsAlwaysOnTop}" />
-                        <CheckBox Content="Hide previews when EVE client is not active (coming soon)" IsChecked="{Binding HidePreviewsWhenClientNotActive}" IsEnabled="False" />
-                        <CheckBox Content="Unique layout for each EVE client (coming soon)" IsChecked="{Binding UniqueLayoutForEachClient}" IsEnabled="False" />
+            <TabItem Header="Behavior" AutomationProperties.Name="Behavior">
+                <ScrollViewer Margin="22,0,0,0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Behavior" Classes="pageTitle" Margin="0,0,0,4" />
+                        <TextBlock Text="Choose when and where your previews appear." Classes="help" Margin="0,0,0,8" />
+                        <TextBlock Text="VISIBILITY" Classes="sectionTitle" />
+                        <Border Classes="group">
+                            <StackPanel>
+                                <CheckBox Content="Keep previews on top" IsChecked="{Binding PreviewsAlwaysOnTop}" />
+                                <CheckBox Content="Show previews over full-screen clients" IsChecked="{Binding ShowOverFullScreenClients}" />
+                                <TextBlock Text="Full-screen mode hides the Dock icon. Open settings or quit from the menu-bar icon." Classes="help" Margin="28,0,4,6" />
+                                <CheckBox Content="Hide the active client's preview" IsChecked="{Binding HidePreviewOfActiveClient}" />
+                                <CheckBox IsChecked="{Binding HidePreviewsWhenClientNotActive}">
+                                    <TextBlock Text="Hide previews when another app is active" TextWrapping="Wrap" />
+                                </CheckBox>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="LAYOUT &amp; WINDOWS" Classes="sectionTitle" />
+                        <Border Classes="group">
+                            <StackPanel>
+                                <CheckBox Content="Remember preview positions" IsChecked="{Binding TrackClientLocations}" />
+                                <CheckBox Content="Separate layout for each active client" IsChecked="{Binding UniqueLayoutForEachClient}" />
+                                <CheckBox Content="Minimize inactive EVE clients" IsChecked="{Binding MinimizeInactiveClients}" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="Separate layouts need position tracking. Minimization needs Accessibility access and may pause minimized previews."
+                                   Classes="help" Margin="2,5,0,4" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="Thumbnail">
-                <ScrollViewer Margin="0,8,0,0" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="{Binding ThumbnailOpacity, StringFormat='Opacity: {0}%'}" />
-                        <Slider Minimum="20" Maximum="100" Value="{Binding ThumbnailOpacity}" />
-                        <TextBlock Text="{Binding ThumbnailWidth, StringFormat='Width: {0}'}" />
-                        <Slider Minimum="100" Maximum="640" Value="{Binding ThumbnailWidth}" />
-                        <TextBlock Text="{Binding ThumbnailHeight, StringFormat='Height: {0}'}" />
-                        <Slider Minimum="80" Maximum="400" Value="{Binding ThumbnailHeight}" />
+            <TabItem Header="Appearance" AutomationProperties.Name="Appearance">
+                <ScrollViewer Margin="22,0,0,0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Appearance" Classes="pageTitle" Margin="0,0,0,4" />
+                        <TextBlock Text="Small windows. Just the detail you need." Classes="help" Margin="0,0,0,8" />
+                        <TextBlock Text="THUMBNAILS" Classes="sectionTitle" />
+                        <Border Classes="group">
+                            <StackPanel Spacing="5">
+                                <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Opacity" /><TextBlock Grid.Column="1" Text="{Binding ThumbnailOpacity, StringFormat='{}{0}%'}" Classes="help" /></Grid>
+                                <Slider Minimum="20" Maximum="100" Value="{Binding ThumbnailOpacity}" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="18">
+                                    <StackPanel>
+                                        <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Width" /><TextBlock Grid.Column="1" Text="{Binding ThumbnailWidth, StringFormat='{}{0} pt'}" Classes="help" /></Grid>
+                                        <Slider Minimum="100" Maximum="640" Value="{Binding ThumbnailWidth}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Height" /><TextBlock Grid.Column="1" Text="{Binding ThumbnailHeight, StringFormat='{}{0} pt'}" Classes="help" /></Grid>
+                                        <Slider Minimum="80" Maximum="400" Value="{Binding ThumbnailHeight}" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="DETAILS" Classes="sectionTitle" />
+                        <Border Classes="group">
+                            <StackPanel>
+                                <CheckBox Content="Show client titles" IsChecked="{Binding ShowOverlay}" />
+                                <CheckBox Content="Show window frames" IsChecked="{Binding ShowFrames}" />
+                                <CheckBox Content="Highlight the active client" IsChecked="{Binding HighlightActiveClient}" />
+                                <CheckBox Content="Enlarge previews on hover" IsChecked="{Binding ZoomOnHover}" />
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,5,0,0">
+                                    <TextBlock Text="Hover magnification" Classes="help" />
+                                    <TextBlock Grid.Column="1" Text="{Binding ZoomFactor, StringFormat='{}{0}x'}" Classes="help" />
+                                </Grid>
+                                <Slider Minimum="2" Maximum="10" Value="{Binding ZoomFactor}" IsEnabled="{Binding ZoomOnHover}" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="Hover zoom stays inside your screen and never changes saved positions." Classes="help" Margin="2,5,0,4" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="Zoom">
-                <ScrollViewer Margin="0,8,0,0" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Spacing="10">
-                        <CheckBox Content="Zoom on hover (coming soon)" IsChecked="{Binding ZoomOnHover}" IsEnabled="False" />
-                        <TextBlock Text="{Binding ZoomFactor, StringFormat='Zoom factor: {0}'}" />
-                        <Slider Minimum="2" Maximum="10" Value="{Binding ZoomFactor}" IsEnabled="False" />
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-
-            <TabItem Header="Overlay">
-                <ScrollViewer Margin="0,8,0,0" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Spacing="10">
-                        <CheckBox Content="Show title overlay" IsChecked="{Binding ShowOverlay}" />
-                        <CheckBox Content="Show frames (coming soon)" IsChecked="{Binding ShowFrames}" IsEnabled="False" />
-                        <CheckBox Content="Highlight active client (coming soon)" IsChecked="{Binding HighlightActiveClient}" IsEnabled="False" />
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
-
-            <TabItem Header="Config">
-                <ScrollViewer Margin="0,8,0,0" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Spacing="12">
-                        <Button Content="Set up Screen Recording"
-                                Click="OnScreenRecordingClicked"
-                                HorizontalAlignment="Left" />
-                        <TextBlock Text="Implemented now: thumbnail size, opacity, always-on-top, title overlay visibility, and persistent thumbnail positions." TextWrapping="Wrap" />
-                        <TextBlock Text="Disabled controls are placeholders for features that are not wired up in the macOS port yet." TextWrapping="Wrap" />
-                        <Button Content="Save settings" Command="{Binding SaveSettingsCommand}" Width="140" />
+            <TabItem Header="Access &amp; updates" AutomationProperties.Name="Access and updates">
+                <ScrollViewer Margin="22,0,0,0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Access &amp; updates" Classes="pageTitle" Margin="0,0,0,4" />
+                        <TextBlock Text="Everything stays on your Mac, except update checks." Classes="help" Margin="0,0,0,8" />
+                        <Border Classes="group" Margin="0,0,0,8">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Runs quietly in your menu bar" FontWeight="SemiBold" />
+                                <TextBlock Text="Close or minimize this window to keep previews running. Use the menu-bar icon to reopen it or quit the app." Classes="help" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="MACOS PERMISSIONS" Classes="sectionTitle" />
+                        <Border Classes="group">
+                            <StackPanel Spacing="9" Margin="0,4">
+                                <TextBlock Text="Screen Recording" FontWeight="SemiBold" />
+                                <TextBlock Text="Used to discover game windows and show live previews." Classes="help" />
+                                <Button Content="Set up Screen Recording" Click="OnScreenRecordingClicked" HorizontalAlignment="Left" />
+                                <Separator Margin="0,4" />
+                                <TextBlock Text="Accessibility" FontWeight="SemiBold" />
+                                <TextBlock Text="Used to minimize and restore client windows." Classes="help" />
+                                <Button Content="Set up Accessibility" Click="OnAccessibilityClicked" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Border>
+                        <Expander Header="Permission help" FontSize="12" Margin="0,2">
+                            <TextBlock Text="{Binding ScreenRecordingHelp}" Classes="help" Margin="8" />
+                        </Expander>
+                        <TextBlock Text="UPDATES" Classes="sectionTitle" />
+                        <Border Classes="group">
+                            <StackPanel Spacing="5">
+                                <CheckBox IsChecked="{Binding CheckUpdatesOnStartup}"><TextBlock Text="Automatically check and download updates" TextWrapping="Wrap" /></CheckBox>
+                                <TextBlock Text="Checks official GitHub releases at launch. Downloads are verified with SHA-256. Installation is manual until signed automatic updates are available." Classes="help" />
+                                <Button Content="Check now" Classes="link" Command="{Binding CheckUpdatesCommand}" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
         </TabControl>
-    </Grid>
 
+        <Border Grid.Row="3" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="20,9,20,8">
+            <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="5">
+                <TextBlock Text="{Binding Status}" Classes="help" TextTrimming="CharacterEllipsis" MaxHeight="32" ToolTip.Tip="{Binding Status}" />
+                <ProgressBar Grid.Row="1" IsVisible="{Binding IsCheckingUpdate}" Value="{Binding UpdateProgress}" Height="2" Foreground="{DynamicResource AccentBrush}" />
+                <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <TextBlock Text="{Binding AppVersion}" Classes="help" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding UpdateStatus}" Classes="help" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding UpdateStatus}" />
+                    <Button Grid.Column="2" Content="Show download" Classes="link" IsVisible="{Binding HasDownloadedUpdate}" Click="OnShowDownloadClicked" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
 </Window>

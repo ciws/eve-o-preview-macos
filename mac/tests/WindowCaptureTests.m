@@ -50,6 +50,15 @@ int main(int argc, const char *argv[]) {
         window.title = @"EVE Preview native capture test";
         window.backgroundColor = NSColor.redColor;
         [window orderFrontRegardless];
+        if (eop_accessibility_permission(0)) {
+            assert(eop_set_minimized(getpid(), "not the test window", 1, 0) == 0);
+            assert(eop_set_minimized(getpid(), window.title.UTF8String, 1, -1) == 0);
+            assert(eop_set_minimized(getpid(), window.title.UTF8String, 1, 0) == 1);
+            assert(eop_set_minimized(getpid(), window.title.UTF8String, 0, 0) == 1);
+            puts("PASS: native minimize/restore targets only the named test window and checks focus.");
+        } else {
+            puts("SKIP: native minimize/restore requires existing Accessibility permission.");
+        }
         void *live = eop_capture_create((uint32_t)window.windowNumber, 160, 100);
         assert(live);
         NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:10];

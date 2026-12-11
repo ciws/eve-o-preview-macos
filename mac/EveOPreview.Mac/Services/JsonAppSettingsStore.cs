@@ -16,12 +16,12 @@ public sealed class JsonAppSettingsStore : IAppSettingsStore
     private readonly string _settingsPath;
     private readonly SemaphoreSlim _settingsLock = new(1, 1);
 
-    public JsonAppSettingsStore()
+    public JsonAppSettingsStore(string? settingsPath = null)
     {
         var baseDir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "EveOPreview.Mac");
-        _settingsPath = Path.Combine(baseDir, "settings.json");
+        _settingsPath = settingsPath ?? Path.Combine(baseDir, "settings.json");
     }
 
     public async Task<AppSettings> LoadAsync(CancellationToken cancellationToken = default)
@@ -61,6 +61,11 @@ public sealed class JsonAppSettingsStore : IAppSettingsStore
         await using var stream = File.OpenRead(_settingsPath);
         var settings = await JsonSerializer.DeserializeAsync<AppSettings>(stream, SerializerOptions, cancellationToken) ?? new AppSettings();
         settings.OverlayPositions ??= new();
+        settings.ClientLayouts ??= new();
+        if (settings.BehaviorSettingsVersion < 1)
+        {
+            settings.MinimizeInactiveClients = false;
+        }
         return settings;
     }
 

@@ -5,6 +5,8 @@
 mac/dist/
 mac/EveOPreview.Mac/bin/
 mac/EveOPreview.Mac/obj/
+mac/tests/**/bin/
+mac/tests/**/obj/
 mac/EveOPreview.Mac/icon.original.png
 
 windows/**/bin/

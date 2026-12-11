@@ -1,5 +1,6 @@
 using System;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core;
 using Avalonia.Data.Core.Plugins;
@@ -13,6 +14,7 @@ namespace EveOPreview.Mac;
 
 public partial class App : Application
 {
+    private MenuBarController? _menuBar;
     private static readonly Uri ProjectUri = new("https://github.com/ciws/eve-o-preview-macos");
 
     public override void Initialize()
@@ -30,10 +32,35 @@ public partial class App : Application
             var windowService = new MacWindowService();
             var settingsStore = new JsonAppSettingsStore();
             var overlayWindowManager = new OverlayWindowManager(windowService, settingsStore);
-            desktop.Exit += (_, _) => overlayWindowManager.Dispose();
+            var model = new MainWindowViewModel(windowService, settingsStore, overlayWindowManager);
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainWindowViewModel(windowService, settingsStore, overlayWindowManager),
+                DataContext = model,
+            };
+            desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
+            try
+            {
+                _menuBar = new MenuBarController(desktop.MainWindow, model, () =>
+                {
+                    _menuBar?.WindowController.PrepareToExit();
+                    desktop.Shutdown();
+                });
+                if (_menuBar.WindowController.IsAvailable) desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            }
+            catch (Exception)
+            {
+                // Never intercept Close without a working menu-bar recovery path.
+                _menuBar?.Dispose();
+                _menuBar = null;
+            }
+            FullScreenMode.IsAvailable = _menuBar?.WindowController.IsAvailable == true;
+            if (!FullScreenMode.IsAvailable) FullScreenMode.Apply(false);
+            if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activation)
+                activation.Activated += (_, args) => { if (args.Kind == ActivationKind.Reopen) _menuBar?.WindowController.Show(); };
+            desktop.Exit += (_, _) =>
+            {
+                _menuBar?.Dispose();
+                overlayWindowManager.Dispose();
             };
         }
 

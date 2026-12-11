@@ -2,6 +2,60 @@
 #import <ScreenCaptureKit/ScreenCaptureKit.h>
 #import <CoreGraphics/CoreGraphics.h>
 #import <CoreVideo/CoreVideo.h>
+#import <AppKit/AppKit.h>
+#import <ApplicationServices/ApplicationServices.h>
+
+int eop_frontmost_pid(void) {
+    return NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier;
+}
+
+int eop_accessibility_permission(int request) {
+    NSDictionary *options = @{(__bridge NSString *)kAXTrustedCheckOptionPrompt: @(request != 0)};
+    return AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)options) ? 1 : 0;
+}
+
+// Match only the requested game window, never unrelated windows of the process.
+int eop_set_minimized(int pid, const char *title, int minimized, int expectedForegroundPid) {
+    @autoreleasepool {
+        if (!AXIsProcessTrusted()) return -1;
+        if (pid <= 0 || !title || !*title) return 0;
+        AXUIElementRef app = AXUIElementCreateApplication(pid);
+        AXUIElementSetMessagingTimeout(app, 0.25f);
+        CFTypeRef value = NULL;
+        AXError result = AXUIElementCopyAttributeValue(app, kAXWindowsAttribute, &value);
+        CFRelease(app);
+        if (result != kAXErrorSuccess || !value) return 0;
+        int changed = 0;
+        if (CFGetTypeID(value) == CFArrayGetTypeID()) {
+            NSString *wanted = [NSString stringWithUTF8String:title];
+            NSArray *windows = (__bridge NSArray *)value;
+            AXUIElementRef target = NULL;
+            CFAbsoluteTime deadline = CFAbsoluteTimeGetCurrent() + 1.0;
+            for (id item in windows) {
+                if (CFAbsoluteTimeGetCurrent() >= deadline) { target = NULL; break; }
+                AXUIElementRef window = (__bridge AXUIElementRef)item;
+                AXUIElementSetMessagingTimeout(window, 0.25f);
+                CFTypeRef name = NULL;
+                if (AXUIElementCopyAttributeValue(window, kAXTitleAttribute, &name) == kAXErrorSuccess && name) {
+                    BOOL matches = CFGetTypeID(name) == CFStringGetTypeID()
+                        && [wanted isEqualToString:(__bridge NSString *)name];
+                    CFRelease(name);
+                    if (matches) {
+                        if (target) { target = NULL; break; }
+                        target = window;
+                    }
+                }
+            }
+            if (target && (!expectedForegroundPid || eop_frontmost_pid() == expectedForegroundPid)) {
+                result = AXUIElementSetAttributeValue(target, kAXMinimizedAttribute,
+                    minimized ? kCFBooleanTrue : kCFBooleanFalse);
+                changed = result == kAXErrorSuccess ? 1 : 0;
+            }
+        }
+        CFRelease(value);
+        return changed;
+    }
+}
 
 // All stream and pixel-buffer state is confined to this capture's serial queue.
 @interface EOPWindowCapture : NSObject <SCStreamOutput, SCStreamDelegate> {
@@ -50,7 +104,7 @@
             config.width = MAX(2, MIN(width, (int)round(height * aspect)));
             config.height = MAX(2, MIN(height, (int)round(width / aspect)));
             config.pixelFormat = kCVPixelFormatType_32BGRA;
-            config.minimumFrameInterval = CMTimeMake(1, 15);
+            config.minimumFrameInterval = CMTimeMake(1, 5);
             config.queueDepth = 3;
             config.showsCursor = NO;
             config.scalesToFit = YES;

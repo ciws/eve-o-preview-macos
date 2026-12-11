@@ -7,6 +7,7 @@ namespace EveOPreview.Mac.Services;
 
 public interface IOverlayWindowManager : IDisposable
 {
+    string? BehaviorError => null;
     void SyncOverlays(
         IReadOnlyList<ClientWindowInfo> clients,
         AppSettings settings,

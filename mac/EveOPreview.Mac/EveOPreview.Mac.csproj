@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
-    <Version>0.2.3</Version>
+    <Version>0.2.4</Version>
     <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
@@ -34,7 +34,7 @@
       <CaptureLibrary>$(IntermediateOutputPath)native/libEveCapture.dylib</CaptureLibrary>
     </PropertyGroup>
     <MakeDir Directories="$(IntermediateOutputPath)native" />
-    <Exec Command="xcrun clang -arch $(CaptureArchitecture) -mmacosx-version-min=12.3 -O2 -fobjc-arc -fblocks -Wall -Wextra -Werror -Wno-unused-parameter -dynamiclib &quot;$(MSBuildProjectDirectory)/Native/WindowCapture.m&quot; -framework Foundation -framework ScreenCaptureKit -framework CoreGraphics -framework CoreMedia -framework CoreVideo -install_name @rpath/libEveCapture.dylib -o &quot;$(CaptureLibrary)&quot;" />
+    <Exec Command="xcrun clang -arch $(CaptureArchitecture) -mmacosx-version-min=12.3 -O2 -fobjc-arc -fblocks -Wall -Wextra -Werror -Wno-unused-parameter -dynamiclib &quot;$(MSBuildProjectDirectory)/Native/WindowCapture.m&quot; &quot;$(MSBuildProjectDirectory)/Native/WindowMaterial.m&quot; -framework Foundation -framework AppKit -framework ApplicationServices -framework ScreenCaptureKit -framework CoreGraphics -framework CoreMedia -framework CoreVideo -install_name @rpath/libEveCapture.dylib -o &quot;$(CaptureLibrary)&quot;" />
     <ItemGroup>
       <Content Include="$(CaptureLibrary)" Link="libEveCapture.dylib"
                CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

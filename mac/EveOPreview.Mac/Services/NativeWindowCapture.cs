@@ -100,6 +100,14 @@ public sealed class NativeWindowCapture : IDisposable
         return _bitmap;
     }
 
+    // Transfer ownership so a stopped stream can leave its last frame on screen.
+    public WriteableBitmap? DetachLatestFrame()
+    {
+        var bitmap = _sequence == 0 ? null : _bitmap;
+        if (bitmap is not null) _bitmap = null;
+        return bitmap;
+    }
+
     public void Dispose()
     {
         if (_disposed) return;

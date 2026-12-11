@@ -20,16 +20,22 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly DispatcherTimer _refreshTimer;
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
     private readonly Task _settingsLoaded;
+    private readonly IAppUpdateService _updateService;
+    private DateTime _lastUpdateCheck;
     private Dictionary<string, OverlayPosition> _overlayPositions = new();
+    private Dictionary<string, Dictionary<string, OverlayPosition>> _clientLayouts = new();
 
     public MainWindowViewModel(
         IMacWindowService windowService,
         IAppSettingsStore settingsStore,
-        IOverlayWindowManager overlayWindowManager)
+        IOverlayWindowManager overlayWindowManager,
+        IAppUpdateService? updateService = null)
     {
         _windowService = windowService;
         _settingsStore = settingsStore;
         _overlayWindowManager = overlayWindowManager;
+        _updateService = updateService ?? new AppUpdateService();
+        Clients.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasClients));
 
         _refreshTimer = new DispatcherTimer
         {
@@ -39,11 +45,52 @@ public partial class MainWindowViewModel : ViewModelBase
         _settingsLoaded = LoadSettingsAsync();
         _refreshTimer.Start();
         _ = RefreshClientsAsync();
+        _ = CheckStartupUpdatesAsync();
     }
 
     public string Title { get; } = "EVE-O Preview (macOS)";
 
     public ObservableCollection<ClientWindowInfo> Clients { get; } = [];
+    public bool HasClients => Clients.Count > 0;
+    public string AppVersion => $"v{AppUpdateService.CurrentVersion.ToString(3)}";
+
+    [ObservableProperty] private bool _checkUpdatesOnStartup = true;
+    [ObservableProperty] private string _updateStatus = "Updates from GitHub";
+    [ObservableProperty] private bool _isCheckingUpdate;
+    [ObservableProperty] private int _updateProgress;
+    [ObservableProperty] private string? _downloadedUpdatePath;
+    public bool HasDownloadedUpdate => DownloadedUpdatePath is not null;
+    partial void OnDownloadedUpdatePathChanged(string? value) => OnPropertyChanged(nameof(HasDownloadedUpdate));
+
+    private async Task CheckStartupUpdatesAsync()
+    {
+        await _settingsLoaded;
+        if (CheckUpdatesOnStartup) await CheckUpdatesAsync();
+        else UpdateStatus = "Automatic updates paused";
+    }
+
+    [RelayCommand]
+    private async Task CheckUpdatesAsync()
+    {
+        if (IsCheckingUpdate || DateTime.UtcNow - _lastUpdateCheck < TimeSpan.FromMinutes(1)) return;
+        _lastUpdateCheck = DateTime.UtcNow;
+        IsCheckingUpdate = true;
+        UpdateProgress = 0;
+        UpdateStatus = "Checking GitHub...";
+        try
+        {
+            var update = await _updateService.FindUpdateAsync(AppUpdateService.CurrentVersion);
+            if (update is null) { UpdateStatus = "No update available"; return; }
+            UpdateStatus = $"Downloading v{update.Version.ToString(3)}...";
+            DownloadedUpdatePath = await _updateService.DownloadAsync(update, new Progress<int>(p => UpdateProgress = p));
+            UpdateStatus = $"v{update.Version.ToString(3)} ready. Install after quitting the app.";
+        }
+        catch (Exception)
+        {
+            UpdateStatus = "Update check unavailable. Try again later.";
+        }
+        finally { IsCheckingUpdate = false; }
+    }
 
     [ObservableProperty]
     private string _status = "Scanning for EVE client windows...";
@@ -69,6 +116,9 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty]
     private bool _previewsAlwaysOnTop;
+
+    [ObservableProperty]
+    private bool _showOverFullScreenClients;
 
     [ObservableProperty]
     private bool _hidePreviewsWhenClientNotActive;
@@ -112,6 +162,7 @@ public partial class MainWindowViewModel : ViewModelBase
             await _settingsStore.UpdateAsync(storedSettings =>
             {
                 settings.OverlayPositions = storedSettings.OverlayPositions;
+                settings.ClientLayouts = storedSettings.ClientLayouts;
                 return settings;
             });
             Status = "Settings saved.";
@@ -134,9 +185,9 @@ public partial class MainWindowViewModel : ViewModelBase
         try
         {
             await _settingsLoaded;
-            NeedsScreenRecordingPermission = OperatingSystem.IsMacOS()
-                && NativeWindowCapture.CheckPermission() is not null;
             var allWindows = await _windowService.GetWindowsAsync();
+            NeedsScreenRecordingPermission = OperatingSystem.IsMacOS()
+                && _windowService.PreviewPermissionError is not null;
             var eveWindows = allWindows
                 .Where(x => x.IsEveClient)
                 .OrderBy(x => x.ProcessName)
@@ -151,7 +202,7 @@ public partial class MainWindowViewModel : ViewModelBase
             if (Clients.Count > 0)
             {
                 SelectedClient = FindSelection(previousSelection) ?? Clients[0];
-                Status = $"Found {Clients.Count} EVE window(s).";
+                Status = _overlayWindowManager.BehaviorError ?? $"Found {Clients.Count} EVE window(s).";
             }
             else
             {
@@ -251,9 +302,11 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             var settings = await _settingsStore.LoadAsync();
             TrackClientLocations = settings.TrackClientLocations;
+            CheckUpdatesOnStartup = settings.CheckUpdatesOnStartup;
             HidePreviewOfActiveClient = settings.HidePreviewOfActiveClient;
             MinimizeInactiveClients = settings.MinimizeInactiveClients;
             PreviewsAlwaysOnTop = settings.PreviewsAlwaysOnTop;
+            ShowOverFullScreenClients = settings.ShowOverFullScreenClients;
             HidePreviewsWhenClientNotActive = settings.HidePreviewsWhenClientNotActive;
             UniqueLayoutForEachClient = settings.UniqueLayoutForEachClient;
             ThumbnailOpacity = settings.ThumbnailOpacity;
@@ -265,6 +318,7 @@ public partial class MainWindowViewModel : ViewModelBase
             ShowFrames = settings.ShowFrames;
             HighlightActiveClient = settings.HighlightActiveClient;
             _overlayPositions = new Dictionary<string, OverlayPosition>(settings.OverlayPositions);
+            _clientLayouts = settings.ClientLayouts;
         }
         catch (Exception ex)
         {
@@ -274,10 +328,13 @@ public partial class MainWindowViewModel : ViewModelBase
 
     private AppSettings BuildCurrentSettings() => new()
     {
+        BehaviorSettingsVersion = 1,
+        CheckUpdatesOnStartup = CheckUpdatesOnStartup,
         TrackClientLocations = TrackClientLocations,
         HidePreviewOfActiveClient = HidePreviewOfActiveClient,
         MinimizeInactiveClients = MinimizeInactiveClients,
         PreviewsAlwaysOnTop = PreviewsAlwaysOnTop,
+        ShowOverFullScreenClients = ShowOverFullScreenClients,
         HidePreviewsWhenClientNotActive = HidePreviewsWhenClientNotActive,
         UniqueLayoutForEachClient = UniqueLayoutForEachClient,
         ThumbnailOpacity = ThumbnailOpacity,
@@ -289,5 +346,6 @@ public partial class MainWindowViewModel : ViewModelBase
         ShowFrames = ShowFrames,
         HighlightActiveClient = HighlightActiveClient,
         OverlayPositions = _overlayPositions,
+        ClientLayouts = _clientLayouts,
     };
 }

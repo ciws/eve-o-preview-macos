@@ -37,7 +37,13 @@ internal static class CoreGraphicsWindowLookup
                 var layer = GetIntValue(dictRef, "kCGWindowLayer");
                 var title = GetStringValue(dictRef, "kCGWindowName") ?? string.Empty;
 
-                if (pid <= 0 || windowId <= 0 || layer != 0)
+                if (pid <= 0 || windowId <= 0)
+                {
+                    continue;
+                }
+
+                // Focused full-screen EVE windows can move above layer zero.
+                if (layer != 0 && !title.StartsWith("EVE - ", StringComparison.OrdinalIgnoreCase))
                 {
                     continue;
                 }

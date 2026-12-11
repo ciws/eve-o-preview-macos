@@ -84,8 +84,15 @@ codesign --verify --deep --strict "$APP_BUNDLE_DIR"
 
 echo "Creating DMG at $DMG_PATH..."
 mkdir -p "$DIST_DIR"
-rm -f "$DMG_PATH"
-hdiutil create -volname "EVE-O Preview" -srcfolder "$APP_BUNDLE_DIR" -ov -format UDZO "$DMG_PATH"
+DMG_STAGING="$(mktemp -d "$DIST_DIR/.dmg.XXXXXX")"
+trap 'rm -rf "$DMG_STAGING"' EXIT
+if diskutil image create from --help >/dev/null 2>&1; then
+  diskutil image create from --format UDZO --volumeName "EVE-O Preview" "$APP_BUNDLE_DIR" "$DMG_STAGING/build.dmg"
+else
+  hdiutil create -volname "EVE-O Preview" -srcfolder "$APP_BUNDLE_DIR" -format UDZO "$DMG_STAGING/build.dmg"
+fi
+hdiutil verify "$DMG_STAGING/build.dmg"
+mv -f "$DMG_STAGING/build.dmg" "$DMG_PATH"
 
 echo "Done:"
 echo "  App bundle: $APP_BUNDLE_DIR"

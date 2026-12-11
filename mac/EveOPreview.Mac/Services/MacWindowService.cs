@@ -37,6 +37,11 @@ public sealed class MacWindowService : IMacWindowService
             return;
         }
 
+        if (NativeWindowState.HasAccessibility())
+        {
+            await NativeWindowState.SetMinimizedAsync(window, false);
+        }
+
         // Every EVE client is a separate process of the same app, and System Events
         // names them all "exefile". A process stored in an AppleScript variable is
         // referred to by name, so later commands on it (set frontmost, windows of)
