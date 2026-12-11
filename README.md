@@ -20,13 +20,17 @@ We will publish and update a leaderboard of the top ISK supporters right here in
 
 ## Screenshots
 
-Main app window (current interface, example clients shown):
+Main app window (actual v0.2.4 build, waiting for Screen Recording permission):
 
 ![Main app window](app-main-window.png)
 
-EVE Online on macOS:
+The window uses native translucent materials on supported macOS versions. Its tint follows the content behind it, the system theme, and accessibility settings. This screenshot is from the working app, not the separate design demo.
 
-![EVE Online on macOS](overlay-in-action.png)
+EVE Online on macOS (game-client screenshot):
+
+![EVE Online on macOS](overlay-in-action.jpg)
+
+[Open the original full-resolution game screenshot](overlay-in-action.png).
 
 ## What it does
 
